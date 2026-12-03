@@ -770,10 +770,42 @@
     
 
 (function(){
+
+/* Original procedural exhibit assets for the fictional game narrative. */
+function exhibitTexture(kind){
+ const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");
+ const grad=g.createLinearGradient(0,0,0,600);grad.addColorStop(0,kind===2?"#10162e":"#243b59");grad.addColorStop(1,kind===2?"#401b58":"#e8b77d");g.fillStyle=grad;g.fillRect(0,0,800,600);
+ if(kind===0){
+  g.fillStyle="#e9c47c";g.beginPath();g.arc(570,155,65,0,Math.PI*2);g.fill();
+  g.fillStyle="#314b55";g.beginPath();g.moveTo(0,440);g.lineTo(210,175);g.lineTo(390,390);g.lineTo(540,230);g.lineTo(800,450);g.lineTo(800,600);g.lineTo(0,600);g.fill();
+  g.fillStyle="#b3c5b8";g.fillRect(0,465,800,135);
+  const copy=document.createElement("canvas");copy.width=800;copy.height=600;copy.getContext("2d").drawImage(c,0,0);
+  g.fillStyle="#10151d";g.fillRect(400,0,400,600);
+  for(let i=0;i<15;i++){const y=i*40;g.drawImage(copy,400,y,400,40,400+(i%3-1)*45,y,400,40);}
+  g.fillStyle="#f04f68";g.fillRect(400,185,400,22);g.fillStyle="#37e4c7";g.fillRect(430,355,370,16);
+  g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(400,0);g.lineTo(400,600);g.stroke();
+  g.font="bold 25px Arial";g.fillStyle="#fff";g.fillText("SOURCE",25,565);g.fillText("ALTERED COPY",435,565);
+ }else if(kind===1){
+  g.fillStyle="#2d201d";g.fillRect(0,0,800,600);g.strokeStyle="#c2a16b";g.lineWidth=8;g.strokeRect(35,35,730,530);
+  g.fillStyle="#70513c";g.beginPath();g.ellipse(400,260,115,150,0,0,Math.PI*2);g.fill();
+  g.fillStyle="#1a2028";g.beginPath();g.ellipse(400,560,220,170,0,0,Math.PI*2);g.fill();
+  g.fillStyle="#d5b18a";g.beginPath();g.ellipse(400,255,82,110,0,0,Math.PI*2);g.fill();
+  g.fillStyle="#2c2422";g.fillRect(320,220,160,22);g.fillRect(365,315,70,8);
+  g.fillStyle="#d9bd83";g.font="bold 28px Georgia";g.textAlign="center";g.fillText("THE UNKNOWN FOUNDER",400,515);g.font="20px Arial";g.fillText("ARCHIVE ID: F-000 / FICTIONAL PORTRAIT",400,550);
+ }else{
+  g.strokeStyle="#65dbe6";g.lineWidth=2;for(let i=-8;i<=8;i++){g.beginPath();g.moveTo(400,230);g.lineTo(400+i*160,600);g.stroke();}
+  for(let i=0;i<10;i++){let y=230+i*i*4;g.beginPath();g.moveTo(0,y);g.lineTo(800,y);g.stroke();}
+  for(let i=0;i<7;i++){let x=75+i*105,y=115+(i%3)*65;g.strokeStyle=i%2?"#e9a2ff":"#70e5df";g.lineWidth=5;g.strokeRect(x,y,75,130);g.beginPath();g.moveTo(x,y);g.lineTo(x+35,y-45);g.lineTo(x+110,y-45);g.lineTo(x+75,y);g.stroke();}
+  g.fillStyle="#fff";g.font="bold 28px Arial";g.textAlign="center";g.fillText("WORLD WITHOUT A SOURCE",400,55);
+ }
+ const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;
+}
+scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==="PlaneGeometry"&&o.geometry.parameters.width===4&&o.position.z===-19.5){const i=[-3,3,9].indexOf(o.position.x);if(i>=0){o.material.map=exhibitTexture(i);o.material.needsUpdate=true;}}});
+
 const quests=[
-{ x:-3,z:-19.5,title:"The Altered Image",story:"Fictional archive: a digital copy has been altered to conceal details of its source.",q:"Which concept fits?",a:["Reflection of reality","Masked reality","Pure simulacrum"],correct:1,why:"The representation distorts an existing source."},
-{ x:3,z:-19.5,title:"The Missing Original",story:"Fictional archive: the museum claims an original exists but has no evidence of it.",q:"Which stage fits?",a:["Reflection of reality","Absence of reality","Faithful reproduction"],correct:1,why:"The image conceals the absence of its claimed referent."},
-{ x:9,z:-19.5,title:"The Digital World",story:"Fictional archive: a virtual world has become more convincing to visitors than the physical world.",q:"Which concept fits?",a:["Still life","Hyperreality","Perspective"],correct:1,why:"Hyperreality blurs the boundary between reality and representation."}
+{ x:-3,z:-19.5,title:"The Altered Image",story:"Compare the left SOURCE panel with the right ALTERED COPY. The same mountain scene has been fragmented and its colors changed.",q:"Which concept fits?",a:["Reflection of reality","Masked reality","Pure simulacrum"],correct:1,why:"The representation distorts an existing source."},
+{ x:3,z:-19.5,title:"The Missing Original",story:"The fictional portrait claims to depict a historical founder. Archive F-000 reveals that the founder never existed. The portrait invents a history.",q:"Which stage fits?",a:["Reflection of reality","Absence of reality","Faithful reproduction"],correct:1,why:"The image conceals the absence of its claimed referent."},
+{ x:9,z:-19.5,title:"The Digital World",story:"This impossible digital landscape was constructed from geometry, not copied from a real location. It has no physical original.",q:"Which concept fits?",a:["Reflection of reality","Pure simulacrum","Masked reality"],correct:1,why:"A pure simulacrum has no original referent; it constructs its own reality."}
 ];
 let step=0,score=100,opened=false,finished=false;
 const style=document.createElement("style");style.textContent="#gameHUD{position:fixed;top:16px;right:16px;z-index:200;background:#141923ee;color:#eee;padding:16px;border:1px solid #c6a76b;border-radius:10px;font:15px Arial;max-width:280px}#gameModal{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;font:16px Arial;color:#eee}#gamePanel{background:#202633;border:1px solid #c6a76b;border-radius:12px;padding:24px;width:min(500px,85vw);max-height:85vh;overflow:auto}#gamePanel h2{color:#e5c784}#gamePanel button{display:block;width:100%;margin:10px 0;padding:12px;background:#364258;color:white;border:1px solid #78869a;border-radius:6px;cursor:pointer;text-align:left}";document.head.appendChild(style);
