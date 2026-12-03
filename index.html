@@ -767,6 +767,31 @@
 
         // Call init() to start everything
         init();
-    </script>
+    
+
+(function(){
+const quests=[
+{ x:-3,z:-19.5,title:"The Altered Image",story:"Fictional archive: a digital copy has been altered to conceal details of its source.",q:"Which concept fits?",a:["Reflection of reality","Masked reality","Pure simulacrum"],correct:1,why:"The representation distorts an existing source."},
+{ x:3,z:-19.5,title:"The Missing Original",story:"Fictional archive: the museum claims an original exists but has no evidence of it.",q:"Which stage fits?",a:["Reflection of reality","Absence of reality","Faithful reproduction"],correct:1,why:"The image conceals the absence of its claimed referent."},
+{ x:9,z:-19.5,title:"The Digital World",story:"Fictional archive: a virtual world has become more convincing to visitors than the physical world.",q:"Which concept fits?",a:["Still life","Hyperreality","Perspective"],correct:1,why:"Hyperreality blurs the boundary between reality and representation."}
+];
+let step=0,score=100,opened=false,finished=false;
+const style=document.createElement("style");style.textContent="#gameHUD{position:fixed;top:16px;right:16px;z-index:200;background:#141923ee;color:#eee;padding:16px;border:1px solid #c6a76b;border-radius:10px;font:15px Arial;max-width:280px}#gameModal{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;font:16px Arial;color:#eee}#gamePanel{background:#202633;border:1px solid #c6a76b;border-radius:12px;padding:24px;width:min(500px,85vw);max-height:85vh;overflow:auto}#gamePanel h2{color:#e5c784}#gamePanel button{display:block;width:100%;margin:10px 0;padding:12px;background:#364258;color:white;border:1px solid #78869a;border-radius:6px;cursor:pointer;text-align:left}";document.head.appendChild(style);
+const hud=document.createElement("div");hud.id="gameHUD";document.body.appendChild(hud);
+const modal=document.createElement("div");modal.id="gameModal";modal.innerHTML='<div id="gamePanel"></div>';document.body.appendChild(modal);const panel=modal.firstChild;
+function show(title,body){opened=true;moveForward=moveBackward=moveLeft=moveRight=lookLeft=lookRight=lookUp=lookDown=false;modal.style.display="flex";panel.innerHTML="<h2>"+title+"</h2><p>"+body+"</p>";}
+function close(){opened=false;modal.style.display="none";}
+function button(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=f;panel.appendChild(b);}
+function target(){return step<3?quests[step]:{x:0,z:-5};}
+function near(){const t=target();return Math.hypot(camera.position.x-t.x,camera.position.z-t.z)<4.5;}
+const marker=new THREE.Mesh(new THREE.SphereGeometry(.22,16,16),new THREE.MeshBasicMaterial({color:0xffd46a}));scene.add(marker);
+function tick(){const t=target();marker.position.set(t.x,step<3?5:4.7,t.z+0.5);marker.visible=!finished;hud.innerHTML="<b>THE LAST MUSEUM</b><p>Archive: "+step+"/3 | Reality Points: "+score+"</p>"+(finished?"Investigation complete":near()?"Press E to interact":step<3?"Find painting "+(step+3)+" from the left (gold marker).":"Find the central red sculpture.");requestAnimationFrame(tick);}
+function finish(name,body){finished=true;show(name,body+"<br><br>Final score: "+score+"<br><br>If an illusion feels real, does it matter that it is not real?");button("Restart",()=>{step=0;score=100;finished=false;camera.position.set(0,1.7,5);camera.rotation.set(0,0,0);close();});}
+function interact(){if(step===3){show("The final archive","The entire museum is a simulation. What should visitors be told?");button("Reveal the truth",()=>finish("The Truth","Visitors learn that the collection is simulated."));button("Preserve the illusion",()=>finish("Hyperreality","The simulation remains an experience of its own."));button("Keep exploring",close);return;}const m=quests[step];show(m.title,m.story+"<br><br>"+m.q);m.a.forEach((a,i)=>button(a,()=>{const good=i===m.correct;score+=good?10:-15;step++;show(good?"Correct! +10":"Incorrect. -15",m.why+"<br>Archive fragment recovered.");button("Continue",close);}));button("Keep exploring",close);}
+document.addEventListener("keydown",e=>{if(opened&&/^(Key[WASD]|Arrow)/.test(e.code)){e.preventDefault();e.stopImmediatePropagation();}if(e.code==="KeyE"&&!e.repeat&&!opened&&!finished&&near()){e.preventDefault();interact();}},true);
+tick();show("THE LAST MUSEUM","ART100 prototype. Recover three archive fragments and decide the fate of the museum. WASD to move, arrows to look, E to inspect the marked artwork.");button("Begin investigation",close);
+})();
+
+</script>
 </body>
 </html>
