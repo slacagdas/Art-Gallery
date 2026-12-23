@@ -120,7 +120,7 @@
           
             renderer = new THREE.WebGLRenderer({ antialias: true });
             renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.shadowMap.enabled = true;                 
+            renderer.shadowMap.enabled = !matchMedia("(pointer: coarse)").matches; // phones skip shadows to stay fast                 
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;  
             document.body.appendChild(renderer.domElement);
 
@@ -905,8 +905,9 @@ function photoGenerated(position, target, tint) {
 }
 
 /* ---------- 4. THE FIVE ENVELOPES (story, clue, target, puzzle) ---------- */
+const inspectWord = matchMedia("(pointer: coarse)").matches ? "tap the yellow button" : "press E";
 const chapters = [
-  { title: "Envelope 1: The honest photo", task: "This photo is a small piece of one painting on the back wall. Walk along the wall, find that painting, stand in front of it and press E.", caption: "Which painting is this a piece of?", at: [0, 0.5], target: "vineyard", stamp: "4", photo: photoHonest, puzzle: puzzleCopies,
+  { title: "Envelope 1: The honest photo", task: "This photo is a small piece of one painting on the back wall. Walk along the wall, find that painting, stand in front of it and " + inspectWord + ".", caption: "Which painting is this a piece of?", at: [0, 0.5], target: "vineyard", stamp: "4", photo: photoHonest, puzzle: puzzleCopies,
     letter: "If you are reading this, the doors have already closed.<br>I hid what I know in envelopes. Each one holds a picture. <b>Find the artwork it belongs to.</b><br>This first photo is honest.",
     curator: "Someone left you a letter? How old-fashioned. My labels are much easier to read.",
     hint: "Look for the sun and the yellow river. It hangs on the back wall.",
@@ -918,14 +919,14 @@ const chapters = [
     hint: "It is not Sunflowers. Look at the long pointed leaves.",
     puzzleHint: "Start with the vase. Its two halves belong next to each other in the middle.",
     stage: "2. Reality is masked", theory: "The photo still came from a real painting, but it was changed to mislead you." },
-  { title: "Envelope 3: The missing photo", task: "One Van Gogh on the back wall has just been replaced by a portrait. Find the portrait and press E.", caption: "Which picture is new?", at: [6.5, 2.5], target: "founder", stamp: "2", photo: photoAbsent, puzzle: puzzleFounder,
+  { title: "Envelope 3: The missing photo", task: "One Van Gogh on the back wall has just been replaced by a portrait. Find the portrait and " + inspectWord + ".", caption: "Which picture is new?", at: [6.5, 2.5], target: "founder", stamp: "2", photo: photoAbsent, puzzle: puzzleFounder,
     onOpen: () => { setWallPicture(founderMap); exhibit("founder").name = "Portrait of Elias Vale"; },
     letter: "I have no photo of this one, only its label. <b>It was not on the wall when you came in.</b><br>Do you remember what was there before?",
     curator: "Nothing has changed. That portrait has always been there.",
     hint: "Walk along the back wall. One painting is no longer a Van Gogh.",
     puzzleHint: "Label in the envelope: he died in 1902. Plate under the portrait: he signed in 1925.",
     stage: "3. Absence of reality", theory: "There was never an Elias Vale. The portrait hides the fact that there is nobody behind it." },
-  { title: "Envelope 4: The photo nobody took", task: "Look at the middle of this photo. Find that object in the museum, stand in front of it and press E.", caption: "What is in the middle?", at: [-6.5, -2.5], target: "red", stamp: "9", puzzle: puzzleMaze,
+  { title: "Envelope 4: The photo nobody took", task: "Look at the middle of this photo. Find that object in the museum, stand in front of it and " + inspectWord + ".", caption: "What is in the middle?", at: [-6.5, -2.5], target: "red", stamp: "9", puzzle: puzzleMaze,
     photo: () => photoGenerated([0, 3.2, 3], [0, 2.4, -8], "rgba(40,120,200,.28)"),
     letter: "No camera took this photo. There was no moment and no photographer.<br><b>Stand in front of the thing at its centre.</b> Nothing outside this building looks like it.",
     curator: "At last, a picture without an original. My best work.",
@@ -989,6 +990,13 @@ document.head.appendChild($("style", "", `
 .envelope .wax{position:absolute;left:50%;top:92px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#a32f35;color:#f3d9c9;font:bold 22px/42px Georgia;text-align:center;transition:opacity .2s}
 .envelope.open .flap{transform:rotateX(180deg)}.envelope.open .wax{opacity:0}.envelope.open .paper{transform:translateY(-75px)}
 #glitch{position:fixed;inset:0;z-index:150;pointer-events:none;opacity:0;transition:opacity .25s;background:repeating-linear-gradient(0deg,transparent 0 5px,#7ce5ff15 6px 7px,transparent 8px 10px);box-shadow:inset 0 0 80px #e8406970}
+.touch{overscroll-behavior:none;-webkit-user-select:none;user-select:none}.touch canvas{touch-action:none}.touch #modal canvas,.touch button{touch-action:manipulation}
+.touch #info{display:none}.touch #hud{top:8px;right:8px;width:128px;padding:8px;font-size:12px}.touch #hud .stamp{width:22px;margin-right:4px}.touch #hud button{padding:8px 6px;font-size:11px}
+.touch #held{left:12px;top:12px;bottom:auto;padding:6px 6px 4px;font-size:11px}.touch #held canvas{width:118px}
+.touch #prompt{bottom:176px;width:max-content;max-width:80vw;box-sizing:border-box;text-align:center;padding:14px 18px;background:#e5c784;color:#111722;font-weight:bold}
+#stick{position:fixed;left:24px;bottom:30px;z-index:190;width:120px;height:120px;border-radius:50%;background:#11172299;border:2px solid #e5c784;touch-action:none}
+#stick i{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:#e5c784}
+.touch #panel{padding:16px;width:94vw;max-height:88vh;max-height:88dvh}.touch #panel input{font-size:16px}
 @media(max-width:650px){#hud{width:150px;font-size:12px}#held canvas{width:120px}.letter{flex-direction:column}.letter canvas{width:80%}}
 @media(prefers-reduced-motion:reduce){.envelope *{transition:none!important}}`));
 
@@ -1033,6 +1041,36 @@ function notebook() {
   addButton("Close", closePanel);
 }
 function letterHTML(i) { const d = $("div", "", "<p>" + chapters[i].letter + "<br>V.</p>"); d.className = "letter"; d.prepend(copyCanvas(photo)); return d; }
+
+/* ---------- 7b. PHONE AND TABLET CONTROLS ---------- */
+// Joystick (bottom left) walks, dragging anywhere else looks around, tapping the prompt inspects.
+const touch = matchMedia("(pointer: coarse)").matches;
+prompt.onclick = () => { const t = currentTarget(); if (t) t.run(); };
+if (touch) {
+  document.body.classList.add("touch");
+  const stick = $("div", "", "<i></i>"), knob = stick.firstChild; stick.id = "stick"; document.body.appendChild(stick);
+  const walk = e => {
+    const b = stick.getBoundingClientRect(), max = b.width / 2;
+    let x = (e.clientX - b.left - max) / max, y = (e.clientY - b.top - max) / max; const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
+    knob.style.transform = "translate(" + x * max * .6 + "px," + y * max * .6 + "px)";
+    moveForward = y < -.35; moveBackward = y > .35; moveLeft = x > .35; moveRight = x < -.35;   // same flags as W S D A
+  };
+  const letGo = () => { knob.style.transform = ""; moveForward = moveBackward = moveLeft = moveRight = false; };
+  stick.addEventListener("pointerdown", e => { stick.setPointerCapture(e.pointerId); walk(e); });
+  stick.addEventListener("pointermove", e => { if (stick.hasPointerCapture(e.pointerId)) walk(e); });
+  stick.addEventListener("pointerup", letGo); stick.addEventListener("pointercancel", letGo);
+  const view = renderer.domElement; let last = null;
+  view.addEventListener("pointerdown", e => { last = { id: e.pointerId, x: e.clientX, y: e.clientY }; view.setPointerCapture(e.pointerId); });
+  view.addEventListener("pointermove", e => {
+    if (!last || last.id !== e.pointerId || opened) return;
+    camera.rotation.y += (e.clientX - last.x) * .006;
+    camera.rotation.x = Math.max(-.9, Math.min(.9, camera.rotation.x + (e.clientY - last.y) * .004));
+    last.x = e.clientX; last.y = e.clientY;
+  });
+  view.addEventListener("pointerup", () => { last = null; }); view.addEventListener("pointercancel", () => { last = null; });
+  const fit = () => { camera.fov = innerWidth < innerHeight ? 88 : 75; camera.updateProjectionMatrix(); };
+  addEventListener("resize", fit); fit();
+}
 
 /* ---------- 8. ENVELOPE IN THE 3D WORLD ---------- */
 const envelope = new THREE.Group();
@@ -1150,7 +1188,7 @@ function puzzleFounder() {
 // 4: a maze that exists only inside the machine.
 const maze = ["#######", "#S#?..#", "#.#.#E#", "#...#.#", "###...#", "#######"];
 function puzzleMaze() {
-  show("Inside the generated world", "Use the arrow keys or the buttons. Walk to EXIT. Walls cost memory.", true);
+  show("Inside the generated world", "" + (touch ? "Use the buttons." : "Use the arrow keys or the buttons.") + " Walk to EXIT. Walls cost memory.", true);
   const board = $("div", "display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:340px;margin:10px auto"); panel.appendChild(board);
   maze.forEach((line, y) => [...line].forEach((v, x) => {
     const here = mazePos[0] === x && mazePos[1] === y;
@@ -1217,7 +1255,7 @@ function reset() {
   tiles = [2, 0, 3, 1]; selected = -1; mazePos = [1, 1]; lastSecond = -1;
   setWallPicture(originalFounderMap); exhibit("founder").name = "Vincent van Gogh, Vase with Cornflowers and Poppies";
   camera.position.copy(startPosition); camera.rotation.copy(startRotation); arrive(); atmosphere();
-  show("The Last Museum", "2050. You enter the last museum on Earth. It is run by an AI, the Curator. The doors lock behind you.<br><br>“In ten minutes your memories will be my newest exhibit.”<br><br>There is an envelope in front of you. Someone was here before.<br><br><b>Find the artwork in each envelope. Do not trust the copies.</b><br>The first envelope is practice. After that, every wrong answer costs 15% of your memory.<br><br>W A S D: walk. Arrows: look around. E: inspect. J: notebook.");
+  show("The Last Museum", "2050. You enter the last museum on Earth. It is run by an AI, the Curator. The doors lock behind you.<br><br>“In ten minutes your memories will be my newest exhibit.”<br><br>There is an envelope in front of you. Someone was here before.<br><br><b>Find the artwork in each envelope. Do not trust the copies.</b><br>The first envelope is practice. After that, every wrong answer costs 15% of your memory.<br><br>" + (touch ? "Circle: walk. Drag the screen: look around. Tap the yellow button: inspect." : "W A S D: walk. Arrows: look around. E: inspect. J: notebook."));
   const enter = addButton("Loading the paintings…", () => {
     firstView = photoGenerated([startPosition.x, 1.7, startPosition.z], [0, 1.7, -20], "rgba(120,90,40,.22)");
     startedAt = performance.now(); deadline = startedAt + TIME_LIMIT * 1000; active = true; sound("good"); closePanel();
@@ -1262,8 +1300,8 @@ function tick(now) {
   if (active && seconds === 0) end("lost");
   if (active && seconds <= 10 && seconds !== lastSecond) sound("tick"); lastSecond = seconds;
   const paper = envelope.userData.paper; paper.position.y = 1.35 + Math.sin(now / 500) * .07; paper.rotation.y = Math.atan2(camera.position.x - envelope.position.x, camera.position.z - envelope.position.z);
-  const target = currentTarget(); prompt.style.display = target ? "block" : "none"; if (target) prompt.textContent = target.text;
-  const goal = finished ? "R: play again" : !active ? "" : phase === "envelope" ? "Pick up the envelope" : phase === "hunt" ? "Find the artwork in the photo" : step === 4 ? "Open the last lock" : "Solve the puzzle";
+  const target = currentTarget(); prompt.style.display = target ? "block" : "none"; if (target) prompt.textContent = touch ? target.text.replace("E: ", "Tap: ") : target.text;
+  const goal = finished ? (touch ? "The end" : "R: play again") : !active ? "" : phase === "envelope" ? "Pick up the envelope" : phase === "hunt" ? "Find the artwork in the photo" : step === 4 ? "Open the last lock" : "Solve the puzzle";
   const key = [seconds, integrity, goal, stamps].join("|");
   if (key !== lastHUD) {
     lastHUD = key; hud.querySelector("#hudStatus").textContent = (active ? formatTime(seconds) : "0:00") + "   Memory " + integrity + "%"; hud.querySelector("#hudGoal").textContent = goal;
