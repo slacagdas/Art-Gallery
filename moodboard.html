@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moodboard: The Last Museum</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{background:#111722;color:#f4efe2;font:16px/1.4 "Open Sans",Arial,sans-serif}
+main{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr);gap:12px;height:100vh;min-height:760px;padding:18px}
+figure{position:relative;overflow:hidden;background:#202633}
+figure img{width:100%;height:100%;object-fit:cover;display:block}
+figcaption{position:absolute;left:0;bottom:0;background:#111722;color:#f4efe2;padding:5px 10px;font-size:15px}
+h1{font:700 44px/1.05 Lora,Georgia,serif;color:#e5c784}
+.t{grid-area:1/1/4/5;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.museum{grid-area:1/5/8/13}.letter{grid-area:4/1/7/5;background:#f4efe2}.letter img{object-fit:contain}
+.cafe{grid-area:7/1/10/3}.iris{grid-area:7/3/10/5}.false{grid-area:8/5/13/8}.lines{grid-area:8/8/13/11}.founder{grid-area:8/11/13/13}
+.colours{grid-area:10/1/12/5;display:grid;grid-template-columns:repeat(5,1fr)}
+.colours div{display:flex;align-items:flex-end;padding:6px;font-size:14px}
+.words{grid-area:12/1/13/5;display:flex;align-items:center;font:italic 21px Lora,Georgia,serif;color:#e5c784}
+@media(max-width:800px){main{display:flex;flex-direction:column;height:auto}figure img{height:auto}.colours{height:90px}}
+</style>
+</head>
+<body>
+<main>
+<div class="t"><h1>The Last Museum</h1><p>Moodboard. A 3D escape game about originals and copies. ART100, Fall 2026</p></div>
+<figure class="museum"><img src="moodboard/museum.jpg" alt="The museum hall with an envelope"><figcaption>The world: a quiet museum under an artificial sky</figcaption></figure>
+<figure class="letter"><img src="moodboard/letter.jpg" alt="A letter with a photo"></figure>
+<figure class="cafe"><img src="textures/frames/content3.jpg" alt="Café Terrace at Night by Van Gogh"></figure>
+<figure class="iris"><img src="textures/frames/content4.jpg" alt="Irises by Van Gogh"></figure>
+<figure class="false"><img src="moodboard/false-colours.jpg" alt="Irises with opposite colours"><figcaption>The copy: false colours</figcaption></figure>
+<figure class="lines"><img src="moodboard/lines.jpg" alt="The museum as lines"><figcaption>The truth: only lines</figcaption></figure>
+<figure class="founder"><img src="moodboard/founder.jpg" alt="Portrait of the invented founder"><figcaption>The invented founder</figcaption></figure>
+<div class="colours"><div style="background:#111722;border:1px solid #78869a">Navy</div><div style="background:#e5c784;color:#111722">Gold</div><div style="background:#a32f35">Red</div><div style="background:#f4efe2;color:#111722">Paper</div><div style="background:#65dbe6;color:#111722">Cyan</div></div>
+<p class="words">curiosity, doubt, pressure, choice</p>
+</main>
+</body>
+</html>

@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -56,19 +54,20 @@
         A - Left<br>
         D - Right<br>
         ← → - Turn Left/Right<br>
-        ↑ ↓ - Look Up/Down
+        ↑ ↓ - Look Up/Down<br>
+        E - Inspect &nbsp; J - Notebook
     </div>
 
     <!-- 
-        THREE.js main library (version r128 or higher via CDN)
+        THREE.js main library (r128), stored locally so the game also runs without internet
     -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="./lib/three.min.js"></script>
 
     <!-- 
         GLTFLoader: used to load .gltf / .glb models. 
         Must be included after THREE.js since it is an addon.
     -->
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+    <script src="./lib/GLTFLoader.js"></script>
 
     <script>
         /*
@@ -284,12 +283,12 @@
             loader.setPath('./textures/skybox/'); 
 
             const skyboxTexture = loader.load([
-                'px.png',  // Positive X
-                'nx.png',  // Negative X
-                'py.png',  // Positive Y
-                'ny.png',  // Negative Y
-                'pz.png',  // Positive Z
-                'nz.png'   // Negative Z
+                'px.jpg',  // Positive X
+                'nx.jpg',  // Negative X
+                'py.jpg',  // Positive Y
+                'ny.jpg',  // Negative Y
+                'pz.jpg',  // Positive Z
+                'nz.jpg'   // Negative Z
             ]);
             scene.background = skyboxTexture;
         }
@@ -328,14 +327,12 @@
          * createRoom()
          * ------------------------------------------
          * Summary: Builds the floor and three walls (back, left, right).
-         * - Floor uses a hardwood texture
+         * - Floor uses a wood texture drawn in createWoodCanvas()
          * - Walls use a simple MeshStandardMaterial
          */
         function createRoom() {
            
-            const floorTexture = new THREE.TextureLoader().load(
-                'https://threejs.org/examples/textures/hardwood2_diffuse.jpg'
-            );
+            const floorTexture = new THREE.CanvasTexture(createWoodCanvas());
             floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
             floorTexture.repeat.set(8, 8);
 
@@ -377,6 +374,36 @@
             rightWall.rotation.y = -Math.PI / 2;
             rightWall.receiveShadow = true;
             scene.add(rightWall);
+        }
+
+        /**
+         * createWoodCanvas()
+         * ------------------------------------------
+         * Summary: Draws a wooden plank texture, so no online image is needed.
+         */
+        function createWoodCanvas() {
+            const canvas = document.createElement('canvas');
+            canvas.width = canvas.height = 512;
+            const g = canvas.getContext('2d');
+            const tones = ['#9a6b43', '#8d6039', '#a5764c', '#93663d'];
+            for (let row = 0; row < 8; row++) {
+                for (let part = -1; part < 2; part++) {
+                    const x = part * 256 + (row % 2) * 128;
+                    g.fillStyle = tones[(row * 3 + part + 4) % 4];
+                    g.fillRect(x, row * 64, 256, 64);
+                    g.strokeStyle = 'rgba(50,28,12,0.55)';
+                    g.lineWidth = 2;
+                    g.strokeRect(x, row * 64, 256, 64);
+                    g.strokeStyle = 'rgba(60,35,15,0.14)';
+                    for (let i = 1; i < 6; i++) {
+                        g.beginPath();
+                        g.moveTo(x, row * 64 + i * 10);
+                        g.lineTo(x + 256, row * 64 + i * 10 + (i % 3) - 1);
+                        g.stroke();
+                    }
+                }
+            }
+            return canvas;
         }
 
         /**
@@ -767,110 +794,497 @@
 
         // Call init() to start everything
         init();
-    
 
-(function(){
+/* =====================================================================
+   THE LAST MUSEUM  V7  (ART100)
+   Core mechanic: FIND the artwork in the envelope, WITHOUT trusting the copy.
 
-/* Original procedural exhibit assets for the fictional game narrative. */
-function exhibitTexture(kind){
- const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");
- const grad=g.createLinearGradient(0,0,0,600);grad.addColorStop(0,kind===2?"#10162e":"#243b59");grad.addColorStop(1,kind===2?"#401b58":"#e8b77d");g.fillStyle=grad;g.fillRect(0,0,800,600);
- if(kind===0){
-  g.fillStyle="#e9c47c";g.beginPath();g.arc(570,155,65,0,Math.PI*2);g.fill();
-  g.fillStyle="#314b55";g.beginPath();g.moveTo(0,440);g.lineTo(210,175);g.lineTo(390,390);g.lineTo(540,230);g.lineTo(800,450);g.lineTo(800,600);g.lineTo(0,600);g.fill();
-  g.fillStyle="#b3c5b8";g.fillRect(0,465,800,135);
-  const copy=document.createElement("canvas");copy.width=800;copy.height=600;copy.getContext("2d").drawImage(c,0,0);
-  g.fillStyle="#10151d";g.fillRect(400,0,400,600);
-  for(let i=0;i<15;i++){const y=i*40;g.drawImage(copy,400,y,400,40,400+(i%3-1)*45,y,400,40);}
-  g.fillStyle="#f04f68";g.fillRect(400,185,400,22);g.fillStyle="#37e4c7";g.fillRect(430,355,370,16);
-  g.strokeStyle="#fff";g.lineWidth=4;g.beginPath();g.moveTo(400,0);g.lineTo(400,600);g.stroke();
-  g.font="bold 25px Arial";g.fillStyle="#fff";g.fillText("SOURCE",25,565);g.fillText("ALTERED COPY",435,565);
- }else if(kind===1){
-  g.fillStyle="#2d201d";g.fillRect(0,0,800,600);g.strokeStyle="#c2a16b";g.lineWidth=8;g.strokeRect(35,35,730,530);
-  g.fillStyle="#70513c";g.beginPath();g.ellipse(400,260,115,150,0,0,Math.PI*2);g.fill();
-  g.fillStyle="#1a2028";g.beginPath();g.ellipse(400,560,220,170,0,0,Math.PI*2);g.fill();
-  g.fillStyle="#d5b18a";g.beginPath();g.ellipse(400,255,82,110,0,0,Math.PI*2);g.fill();
-  g.fillStyle="#2c2422";g.fillRect(320,220,160,22);g.fillRect(365,315,70,8);
-  g.fillStyle="#d9bd83";g.font="bold 28px Georgia";g.textAlign="center";g.fillText("THE UNKNOWN FOUNDER",400,515);g.font="20px Arial";g.fillText("ARCHIVE ID: F-000 / EST. 1891",400,550);
- }else{
-  g.strokeStyle="#65dbe6";g.lineWidth=2;for(let i=-8;i<=8;i++){g.beginPath();g.moveTo(400,230);g.lineTo(400+i*160,600);g.stroke();}
-  for(let i=0;i<10;i++){let y=230+i*i*4;g.beginPath();g.moveTo(0,y);g.lineTo(800,y);g.stroke();}
-  for(let i=0;i<7;i++){let x=75+i*105,y=115+(i%3)*65;g.strokeStyle=i%2?"#e9a2ff":"#70e5df";g.lineWidth=5;g.strokeRect(x,y,75,130);g.beginPath();g.moveTo(x,y);g.lineTo(x+35,y-45);g.lineTo(x+110,y-45);g.lineTo(x+75,y);g.stroke();}
-  g.fillStyle="#fff";g.font="bold 28px Arial";g.textAlign="center";g.fillText("WORLD WITHOUT A SOURCE",400,55);
- }
- const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;return t;
-}
-scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.type==="PlaneGeometry"&&o.geometry.parameters.width===4&&o.position.z===-19.5){const i=[-3,3,9].indexOf(o.position.x);if(i>=0){o.material.map=exhibitTexture(i);o.material.needsUpdate=true;}}});
+   Game loop (repeated 4 times):
+     1) "envelope" : an envelope appears in the museum, open it
+     2) "hunt"     : find the artwork that the picture belongs to
+     3) "puzzle"   : solve that artwork's puzzle, earn a stamp number
+   The 5th envelope opens the final lock and the last choice.
+   ===================================================================== */
+(function () {
 
+/* ---------- 1. SMALL HELPERS ---------- */
+const $ = (tag, css, html) => { const e = document.createElement(tag); if (css) e.style.cssText = css; if (html) e.innerHTML = html; return e; };
+const makeCanvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
+const distanceTo = (x, z) => Math.hypot(camera.position.x - x, camera.position.z - z);
+const formatTime = s => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
-const paintings={};scene.traverse(o=>{if(o.isMesh&&o.geometry.type==="PlaneGeometry"&&o.geometry.parameters.width===4&&o.position.z===-19.5)paintings[o.position.x]=o;});
-const originalSky=scene.background, initialPosition=camera.position.clone(), initialRotation=camera.rotation.clone();
-const lights=[];scene.traverse(o=>{if(o.isLight)lights.push({o,intensity:o.intensity,color:o.color.clone()});});
-const materials=[];scene.traverse(o=>{if(o.isMesh){for(const m of [].concat(o.material||[])){if(!materials.some(v=>v.m===m))materials.push({m,wire:m.wireframe});}}});
-function landscape(){const c=document.createElement("canvas");c.width=800;c.height=600;const g=c.getContext("2d");let a=g.createLinearGradient(0,0,0,600);a.addColorStop(0,"#26496c");a.addColorStop(.65,"#f4bd83");a.addColorStop(1,"#244c51");g.fillStyle=a;g.fillRect(0,0,800,600);g.fillStyle="#fce0a1";g.beginPath();g.arc(570,155,65,0,7);g.fill();for(let j=0;j<4;j++){g.fillStyle=["#74858c","#526b73","#314b55","#243d42"][j];g.beginPath();g.moveTo(0,460+j*25);for(let i=0;i<=20;i++)g.lineTo(i*40,340+j*25-120*Math.abs(Math.sin(i*.65+j)));g.lineTo(800,600);g.lineTo(0,600);g.fill();}g.fillStyle="#668e91";g.fillRect(0,465,800,135);for(let i=0;i<110;i++){g.fillStyle=i%2?"#d8c2a455":"#203e5055";g.fillRect((i*137)%800,470+(i*17)%130,20+i%70,2);}g.font="bold 22px Georgia";g.fillStyle="#fff";g.fillText("MOUNTAIN LAKE / OBSERVATION STUDY",25,570);return new THREE.CanvasTexture(c);}
-if(paintings[-9]){paintings[-9].material.map=landscape();paintings[-9].material.needsUpdate=true;}
-for(const x of [-9,-3,3,9])if(paintings[x]){const m=paintings[x].material;m.emissive=new THREE.Color(0xffffff);m.emissiveMap=m.map;m.emissiveIntensity=.42;m.needsUpdate=true;}
-
-const stages=[
-{points:[[-10,-10],[-9,-19.5]],names:["west archive pedestal","lake exhibit"],seal:"4"},
-{points:[[-3,-19.5]],names:["damaged exhibit"],seal:"7"},
-{points:[[10,-10],[-10,-10],[3,-19.5]],names:["east registry","west registry","founder portrait"],seal:"2"},
-{points:[[9,-19.5]],names:["digital world"],seal:"9"},
-{points:[[0,-5]],names:["red control sculpture"]}
+/* ---------- 2. THE EXHIBITS (everything the player can inspect) ---------- */
+const exhibits = [
+  { id: "almond",    x: -15, z: -19.5, name: "Vincent van Gogh, Almond Blossom" },
+  { id: "sunflower", x: -9,  z: -19.5, name: "Vincent van Gogh, Sunflowers" },
+  { id: "cafe",      x: -3,  z: -19.5, name: "Vincent van Gogh, Café Terrace at Night" },
+  { id: "irises",    x: 3,   z: -19.5, name: "Vincent van Gogh, Irises" },
+  { id: "founder",   x: 9,   z: -19.5, name: "Vincent van Gogh, Vase with Cornflowers and Poppies" },
+  { id: "vineyard",  x: 15,  z: -19.5, name: "Vincent van Gogh, The Red Vineyard" },
+  { id: "vase",      x: 10,  z: 5,     name: "Flower vase" },
+  { id: "abstract",  x: 10,  z: 0,     name: "Abstract sculpture" },
+  { id: "statue",    x: 10,  z: -5,    name: "Broken vase" },
+  { id: "candles",   x: -10, z: 5,     name: "Candles" },
+  { id: "vase2",     x: -10, z: 0,     name: "Vase" },
+  { id: "angel",     x: -10, z: -5,    name: "Angel" },
+  { id: "red",       x: 0,   z: -5,    name: "The red shape" }
 ];
-let step=0,part=0,integrity=100,deadline=0,active=false,finished=false,opened=false,notes=[],seals=[],mode="",mistakes=0,tiles=[2,0,3,1],selected=-1;
-let startedAt=0,hintCount=0,hinted=new Set(),muted=false,audioContext=null,lastSecond=-1,lastHUD="",lastMap=0,notebookOpen=false;
-const chapters=["The original","The corrupted copy","The invented founder","The generated world","The final choice"];
-const messages=["That landscape is the last trace of your life outside. You will not need it here.","I improved the painting. Why insist on remembering it differently?","I gave this museum a founder. A convincing story is all history needs.","This world does not need an original. It is real enough to live in.","You have your memories now. Would you really trade perfection for uncertainty?"];
-const hints=[["Follow the gold marker to the archive.","Compare the number and position of suns in each copy with the notebook."],["Match the mountain outlines and the lake horizon. Select two strips to exchange them."],["Collect the east registry first.","Read the west registry too; both dates are needed.","Subtract the death year from the signature year."],["Start by moving down twice. Avoid the question mark; it is a false exit."],["Your four fragment digits are in acquisition order in the notebook. Reverse them."]];
-function fmt(t){return Math.floor(t/60)+":"+String(t%60).padStart(2,"0");}
-function sound(kind){if(muted)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioContext)audioContext=new AC();if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});const seq=kind==="good"?[523,659,784]:kind==="bad"?[180,130]:kind==="end"?[440,330,220]:[440];seq.forEach((f,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain(),t=audioContext.currentTime+i*.12;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.025);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);g.connect(audioContext.destination);o.start(t);o.stop(t+.17);});}catch(e){}}
-const style=document.createElement("style");style.textContent="#gameHUD{position:fixed;top:16px;right:16px;z-index:200;background:#111722ed;color:#eee;padding:18px;border:1px solid #c6a76b;border-radius:12px;font:15px Arial;max-width:320px;line-height:1.5}#gameModal{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;color:#eee;font:16px Arial}#gamePanel{background:#202633;border:1px solid #c6a76b;border-radius:14px;padding:24px;width:min(620px,85vw);max-height:82vh;overflow:auto;line-height:1.5}#gamePanel h2{color:#e5c784}#gamePanel button,#gamePanel input{box-sizing:border-box;padding:12px;margin:5px 0;background:#364258;color:white;border:1px solid #78869a;border-radius:7px;font:inherit;width:100%}#gamePanel button{cursor:pointer}#gamePanel button:hover{border-color:#e5c784}";style.textContent+="#gameHUD{width:236px;max-width:42vw;padding:13px;font-size:13px}#gameHUD button,#gamePanel .gameTools button{width:auto;padding:7px 9px;background:#29384a;color:#eee;border:1px solid #637186;border-radius:5px;font-size:12px;cursor:pointer}#gameHUD .hudActions,#gamePanel .gameTools{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}#gameHUD canvas{width:100%;height:auto;max-height:150px;object-fit:contain;background:#131c27;border:1px solid #455365;border-radius:6px}#gameHUD .fragment{display:inline-block;width:26px;text-align:center;padding:4px;border:1px solid #8f774b;border-radius:4px;margin:3px 4px 3px 0;color:#e7cc8a}#gameHUD .empty{color:#8793a3;border-color:#455365}#gamePanel .caseNote{padding:11px 13px;background:#131c28;border-left:3px solid #c6a76b;font-size:14px;line-height:1.55;max-height:190px;overflow:auto}#gamePanel .curatorLine{padding:10px 12px;border-left:2px solid #8aabc8;color:#bdd6ef;background:#19212e;font-size:14px}#gamePanel .hintText{color:#f4d491;font-size:14px}#gamePanel .endingStats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0}#gamePanel .endingStats span{padding:10px;background:#151d28;border-radius:5px}#gameGlitch{position:fixed;inset:0;z-index:150;pointer-events:none;opacity:0;transition:opacity .25s;background:repeating-linear-gradient(0deg,transparent 0 5px,#7ce5ff15 6px 7px,transparent 8px 10px);box-shadow:inset 0 0 80px #e8406970}@media(max-width:650px){#gameHUD{top:7px;right:7px;width:160px;max-width:46vw;font-size:11px;padding:8px}#gamePanel{padding:15px}#gameHUD canvas{max-height:110px}}";document.head.appendChild(style);
-const hud=document.createElement("div");hud.id="gameHUD";document.body.appendChild(hud);const modal=document.createElement("div");modal.id="gameModal";modal.innerHTML='<div id="gamePanel"></div>';document.body.appendChild(modal);const panel=modal.firstChild;
-const glitch=document.createElement("div");glitch.id="gameGlitch";document.body.appendChild(glitch);
-hud.innerHTML='<b>THE LAST MUSEUM</b><div id="hudStatus"></div><div id="hudGoal" style="margin:8px 0;color:#f2d49c"></div><div id="hudFragments"></div><canvas id="gameMap" width="216" height="150" aria-label="Museum minimap"></canvas><div style="font-size:11px;color:#b1c2d6">▲ You &nbsp; ◆ Target &nbsp; N ↑</div><div class="hudActions"><button id="hudNotebook">Notebook · J</button><button id="hudInteract">Investigate · E</button><button id="hudSound">Sound on</button></div>';
-const hudStatus=hud.querySelector("#hudStatus"),hudGoal=hud.querySelector("#hudGoal"),hudFragments=hud.querySelector("#hudFragments"),map=hud.querySelector("#gameMap"),mapCtx=map.getContext("2d"),hudInteract=hud.querySelector("#hudInteract");
-hud.querySelector("#hudNotebook").onclick=()=>{if(active&&!opened)notebook();};
-hudInteract.onclick=()=>{if(active&&!opened&&isNear())interact();};
-hud.querySelector("#hudSound").onclick=()=>{muted=!muted;hud.querySelector("#hudSound").textContent=muted?"Sound off":"Sound on";if(!muted)sound("tick");};
-function isNear(){const p=stages[step].points[part];return Math.hypot(camera.position.x-p[0],camera.position.z-p[1])<3.8;}
-function drawMap(p){const g=mapCtx,X=x=>42+(x+20)*3.3,Z=z=>9+(z+20)*3.3;g.clearRect(0,0,map.width,map.height);g.fillStyle="#1b2633";g.fillRect(X(-20),Z(-20),132,132);g.strokeStyle="#687789";g.strokeRect(X(-20),Z(-20),132,132);g.fillStyle="#8498aa";for(const x of [-15,-9,-3,3,9,15])g.fillRect(X(x)-5,Z(-19.5),10,3);for(const x of [-10,0,10])g.fillRect(X(x)-3,Z(-10)-3,6,6);g.strokeStyle="#bd6b65";g.beginPath();g.arc(X(0),Z(-5),5,0,Math.PI*2);g.stroke();if(active){g.fillStyle="#f1c66f";g.beginPath();g.moveTo(X(p[0]),Z(p[1])-6);g.lineTo(X(p[0])+6,Z(p[1]));g.lineTo(X(p[0]),Z(p[1])+6);g.lineTo(X(p[0])-6,Z(p[1]));g.fill();}g.save();g.translate(X(camera.position.x),Z(camera.position.z));g.rotate(-camera.rotation.y);g.fillStyle="#82d9ef";g.beginPath();g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,2);g.lineTo(-5,5);g.closePath();g.fill();g.restore();}
-function stop(){moveForward=moveBackward=moveLeft=moveRight=lookLeft=lookRight=lookUp=lookDown=false;}
-function noteHTML(){return notes.length?notes.join("<br><br>"):"No records yet. Follow the gold marker to collect evidence.";}
-function show(t,p){opened=true;stop();modal.style.display="flex";panel.innerHTML="<small>THE LAST MUSEUM / V6</small><h2>"+t+"</h2><p>"+p+"</p>";
- if(active){const line=document.createElement("div");line.className="curatorLine";line.textContent="CURATOR: "+messages[step];panel.appendChild(line);
- const tools=document.createElement("div");tools.className="gameTools";panel.appendChild(tools);
- const n=document.createElement("button");n.textContent=notebookOpen?"Hide notebook":"Open notebook · J";tools.appendChild(n);
- const note=document.createElement("div");note.className="caseNote";note.innerHTML=noteHTML();note.hidden=!notebookOpen;panel.appendChild(note);
- n.onclick=()=>{notebookOpen=!notebookOpen;note.hidden=!notebookOpen;n.textContent=notebookOpen?"Hide notebook":"Open notebook · J";};
- const h=document.createElement("button"),key=step+":"+part;h.textContent=hinted.has(key)?"Show hint":"Request hint (−30s)";tools.appendChild(h);
- const hint=document.createElement("div");hint.className="hintText";hint.hidden=true;hint.textContent=hints[step][part];panel.appendChild(hint);
- h.onclick=()=>{if(!hinted.has(key)){hinted.add(key);hintCount++;deadline-=30000;h.textContent="Show hint";if(deadline<=performance.now()){end("lost");return;}}hint.hidden=!hint.hidden;};
- }}
-function close(){opened=false;notebookOpen=false;modal.style.display="none";stop();}
-function btn(t,f){const b=document.createElement("button");b.textContent=t;b.onclick=f;panel.appendChild(b);return b;}
-function field(label,fn){const i=document.createElement("input");i.placeholder=label;i.autocomplete="off";i.setAttribute("aria-label",label);panel.appendChild(i);const submit=()=>fn(i.value.trim().toUpperCase());btn("Submit",submit);i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submit();}});}
-const marker=new THREE.Mesh(new THREE.SphereGeometry(.25,16,16),new THREE.MeshBasicMaterial({color:0xffd46a}));scene.add(marker);
-const grid=new THREE.GridHelper(40,40,0x49eaff,0x23758e);grid.position.y=.06;grid.visible=false;scene.add(grid);
-function atmosphere(){glitch.style.opacity=mode==="truth"||mode==="illusion"?"0":mode==="lost"?".75":String((100-integrity)/170);lights.forEach(({o,intensity,color})=>{o.intensity=intensity*(mode==="illusion"?1.3:Math.max(.4,integrity/100));o.color.copy(color);if(step>=2)o.color.lerp(new THREE.Color(mode==="illusion"?0xffd28a:0x91baff),.45);});grid.visible=(step>=3||integrity<60)&&mode!=="illusion";scene.background=mode==="truth"||mode==="lost"?new THREE.Color(0x081526):originalSky;materials.forEach(({m,wire})=>{if("wireframe" in m)m.wireframe=mode==="truth"||mode==="lost"?true:wire;});}
-function end(m){mode=m;active=false;finished=true;atmosphere();sound(m==="lost"?"end":"good");const elapsed=Math.max(0,Math.floor((performance.now()-startedAt)/1000));const ending=m==="lost"?"ACCESS DENIED / MEMORY ABSORBED":m==="truth"?"ESCAPED / THE TRUTH":"ENDING / THE PERFECT ILLUSION";const narrative=m==="lost"?"CURATOR: Your memory is now a permanent exhibit. Welcome to the collection.":m==="truth"?"The gallery dissolves into its wireframe. You recover your memories and release the archive to the outside world. The curator can no longer decide what is real for you.":"The gallery warms into a flawless paradise. You keep the curator's fabricated world, but the door to your real memories closes.";
- show(ending,narrative+'<div class="endingStats"><span>Fragments<br><b>'+seals.length+'/4</b></span><span>Integrity<br><b>'+integrity+'%</b></span><span>Time played<br><b>'+fmt(elapsed)+'</b></span><span>Errors / hints<br><b>'+mistakes+' / '+hintCount+'</b></span></div>Can a constructed world replace reality?');
- if(m==="lost"){const frame=document.createElement("div");frame.style.cssText="border:4px double #a98a55;padding:18px;text-align:center;color:#e0c48a;margin:14px 0;background:#151a24";frame.innerHTML="PERMANENT COLLECTION<br><strong>Exhibit — The Visitor</strong><br>Memory archive locked";panel.appendChild(frame);}
- btn(m==="lost"?"View the museum":"Explore the ending",close);btn("Try again",reset);}
-function fail(msg){integrity=Math.max(0,integrity-15);mistakes++;sound("bad");atmosphere();if(!integrity){end("lost");return;}let p=panel.querySelector(".feedback");if(!p){p=document.createElement("p");p.className="feedback";p.style.color="#ff9999";panel.appendChild(p);}p.textContent=msg+" — 15% integrity lost.";}
-function advance(note){notes.push(note);part++;sound("good");show("Evidence recovered",note);btn("Continue",close);}
-function recover(theory){seals.push(stages[step].seal);notes.push("Fragment "+(step+1)+": "+stages[step].seal+" — "+theory);step++;part=0;sound("good");atmosphere();show("Reality fragment "+step+" / 4 recovered",theory+"<br><br>Seal <b>"+seals[seals.length-1]+"</b> saved in your notebook.<br>Next: "+chapters[step]+".");btn("Continue escape",close);}
-function notebook(){show("Field notebook",notes.length?notes.join("<br><br>"):"No records yet.");btn("Return",close);}
-function original(){show("01 / Authenticate the original","CURATOR: All three copies are authentic. Trust me.<br>Compare the images with the conservation record you found.");const src=paintings[-9].material.map.image;[1,0,2].forEach((variant,i)=>{const c=document.createElement("canvas");c.width=240;c.height=180;const g=c.getContext("2d");if(variant===1){g.translate(240,0);g.scale(-1,1);}g.drawImage(src,0,0,240,180);if(variant===2){g.fillStyle="#fce0a1";g.beginPath();g.arc(55,35,18,0,7);g.fill();}const b=btn("Copy "+String.fromCharCode(65+i),()=>variant===0?recover("Reflection of reality: a representation refers to an existing subject in the story."):fail("The conservation record contradicts this copy"));const img=document.createElement("img");img.src=c.toDataURL();img.style.cssText="display:block;width:180px;max-width:100%;margin:auto";b.appendChild(img);});btn("Return",close);}
-function restore(){show("02 / Restore the corrupted image","Swap two strips at a time to reconstruct the landscape. Submit only when the mountain ridges and lake align.");const src=paintings[-9].material.map.image;const row=document.createElement("div");row.style.cssText="display:flex;gap:3px";panel.appendChild(row);tiles.forEach((v,i)=>{const c=document.createElement("canvas");c.width=100;c.height=300;c.getContext("2d").drawImage(src,v*200,0,200,600,0,0,100,300);c.style.cssText="width:24%;cursor:pointer;outline:"+(selected===i?"3px solid gold":"none");c.onclick=()=>{if(selected<0){selected=i;}else{[tiles[selected],tiles[i]]=[tiles[i],tiles[selected]];selected=-1;}restore();};row.appendChild(c);});btn("Verify restoration",()=>tiles.every((v,i)=>v===i)?recover("Masking reality: manipulation changes an existing representation."):fail("The image is still fragmented"));btn("Return",close);}
-const maze=["#######","#S#...#","#.#.#E#","#...#.#","###...#","#######"];let pos=[1,1];
-function mazeView(){show("04 / Escape the generated maze","CURATOR: The glowing decoy is your exit. Ignore the map.<br>Navigate from S to E. Walls and the decoy cost integrity.");const board=document.createElement("div");board.style.cssText="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:350px;margin:auto";maze.forEach((line,y)=>[...line].forEach((v,x)=>{const cell=document.createElement("div");cell.style.cssText="aspect-ratio:1;display:grid;place-items:center;background:"+(v==="#"?"#111827":"#43536a");cell.textContent=pos[0]===x&&pos[1]===y?"●":v==="E"?"EXIT":x===3&&y===1?"?":"";board.appendChild(cell);}));panel.appendChild(board);[["↑",0,-1],["←",-1,0],["↓",0,1],["→",1,0]].forEach(([t,dx,dy])=>btn(t,()=>{const x=pos[0]+dx,y=pos[1]+dy;if(!maze[y]?.[x]||maze[y][x]==="#"){fail("Blocked passage");return;}if(x===3&&y===1){fail("False exit");return;}pos=[x,y];if(maze[y][x]==="E"){recover("Pure simulacrum: this navigable world has no physical original.");return;}mazeView();}));btn("Return",close);}
-function interact(){if(step===0){if(part===0){advance("Conservation record: exactly one sun, on the RIGHT; lake below the mountains. No mirrored or duplicate sun.");return;}original();return;}if(step===1){restore();return;}if(step===2){if(part===0){advance("East registry: founder Elias Vale, born 1870, died 1902.");return;}if(part===1){advance("West registry: founder Elias Vale signed the museum charter in person in 1925.");return;}show("03 / Expose the invented founder","The curator insists both documents are genuine. Calculate how many years after the recorded death the charter was signed.");field("Number of years",v=>v==="23"?recover("Masking the absence of reality: fabricated records create a historical person who never existed."):fail("Compare the death and signature dates in your notebook"));btn("Return",close);return;}if(step===3){mazeView();return;}show("05 / The final lock","Enter the four fragment seals newest first. The curator offers to keep you here forever.");field("Access code",v=>{if(v!==seals.slice().reverse().join("")){fail("Incorrect seal sequence");return;}sound("good");show("Exit unlocked","Your memories are recoverable. Choose what happens to the evidence:<br><br><b>Expose the truth:</b> release the archive and return to an uncertain world.<br><b>Accept the illusion:</b> remain in the beautiful simulation and surrender your original memories.");btn("Escape and expose the truth",()=>end("truth"));btn("Accept the illusion",()=>end("illusion"));});btn("Return",close);}
-function reset(){step=part=mistakes=hintCount=0;hinted.clear();lastSecond=-1;notebookOpen=false;integrity=100;notes=[];seals=[];tiles=[2,0,3,1];selected=-1;pos=[1,1];active=finished=false;mode="";camera.position.copy(initialPosition);camera.rotation.copy(initialRotation);atmosphere();show("THE LAST MUSEUM","2050. You enter the last digital museum. The doors lock. Its curator AI speaks: 'In ten minutes your memories will become my newest exhibit.'<br><br>Recover four reality fragments, expose the curator's lies and unlock the exit. Wrong submissions cost 15% integrity. At zero integrity or time, you lose. The clock runs even while reading clues.<br><br>WASD move · arrows look · E investigate near gold marker · J notebook. The minimap shows your next target. Optional hints cost 30 seconds each; evidence is saved automatically.");btn("Begin escape — 10:00",()=>{startedAt=performance.now();deadline=startedAt+600000;active=true;sound("good");close();});}
-function tick(){camera.position.x=Math.max(-19.1,Math.min(19.1,camera.position.x));camera.position.z=Math.max(-19.1,Math.min(19.1,camera.position.z));camera.position.y=1.7;let seconds=active?Math.max(0,Math.ceil((deadline-performance.now())/1000)):0;if(active&&seconds===0)end("lost");const st=stages[step],p=st.points[part];marker.position.set(p[0],p[1]===-19.5?4.8:2.8,p[1]+.5);marker.visible=active;const near=Math.hypot(camera.position.x-p[0],camera.position.z-p[1])<3.8;const status=(active?fmt(seconds):finished?"RUN ENDED":"READY")+" · Integrity "+integrity+"%";const goal=finished?"R — restart":!active?"Awaiting entry":(near?"E — investigate":"Find "+st.names[part])+"<br><small>"+chapters[step]+"</small>";const key=status+"|"+goal+"|"+seals.join("");if(lastHUD!==key){lastHUD=key;hudStatus.textContent=status;hudGoal.innerHTML=goal;hudFragments.innerHTML="Fragments "+seals.length+"/4<br>"+[0,1,2,3].map(i=>'<span class="fragment '+(seals[i]?"":"empty")+'">'+(seals[i]||"—")+'</span>').join("");hudInteract.disabled=!active||!near;}if(active&&seconds!==lastSecond&&seconds<=10&&seconds>0)sound("tick");lastSecond=seconds;if(performance.now()-lastMap>70){lastMap=performance.now();drawMap(p);}requestAnimationFrame(tick);}
-document.addEventListener("keydown",e=>{if(opened&&/^(Key[WASD]|Arrow)/.test(e.code)){e.stopImmediatePropagation();if(e.target.tagName!=="INPUT")e.preventDefault();}if(opened&&active&&e.code==="KeyJ"&&e.target.tagName!=="INPUT"&&!e.repeat){e.preventDefault();const b=panel.querySelector(".gameTools button");if(b)b.click();return;}if(!opened&&active&&!e.repeat){if(e.code==="KeyJ")notebook();if(e.code==="KeyE"){const p=stages[step].points[part];if(Math.hypot(camera.position.x-p[0],camera.position.z-p[1])<3.8)interact();}}if(e.code==="KeyR"&&finished&&!opened)reset();},true);
-reset();tick();
+const exhibit = id => exhibits.find(e => e.id === id);
 
+// Collect the painting meshes that createArtworks() made, by their x position.
+const paintings = {};
+scene.traverse(o => {
+  if (o.isMesh && o.geometry.type === "PlaneGeometry" && o.position.z === -19.5) paintings[o.position.x] = o;
+});
+Object.values(paintings).forEach(p => {           // make the paintings readable from far away
+  const m = p.material;
+  m.emissive = new THREE.Color(0xffffff); m.emissiveMap = m.map; m.emissiveIntensity = 0.45; m.needsUpdate = true;
+});
+const imageOf = id => paintings[exhibit(id).x].material.map.image;
+const founderWall = paintings[exhibit("founder").x];
+const originalFounderMap = founderWall.material.map;
+function setWallPicture(texture) { founderWall.material.map = founderWall.material.emissiveMap = texture; founderWall.material.needsUpdate = true; }
+
+/* ---------- 3. GENERATED IMAGES ---------- */
+// The invented founder: he appears on the wall only after envelope 3 is opened.
+function founderTexture() {
+  const c = makeCanvas(800, 600), g = c.getContext("2d");
+  g.fillStyle = "#2d201d"; g.fillRect(0, 0, 800, 600);
+  g.strokeStyle = "#c2a16b"; g.lineWidth = 8; g.strokeRect(35, 35, 730, 530);
+  const oval = (color, x, y, rx, ry) => { g.fillStyle = color; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); g.fill(); };
+  oval("#70513c", 400, 230, 115, 150); oval("#1a2028", 400, 530, 220, 170); oval("#d5b18a", 400, 225, 82, 110);
+  g.fillStyle = "#2c2422"; g.fillRect(320, 190, 160, 22); g.fillRect(365, 285, 70, 8);
+  g.fillStyle = "#2d201d"; g.fillRect(0, 550, 800, 50); g.strokeRect(35, 35, 730, 530);
+  g.fillStyle = "#120d0c"; g.fillRect(60, 445, 680, 105);
+  g.fillStyle = "#e6cb92"; g.textAlign = "center";
+  g.font = "bold 34px Georgia"; g.fillText("ELIAS VALE, OUR FOUNDER", 400, 488);
+  g.font = "28px Georgia"; g.fillText("signed the museum charter in person, 1925", 400, 530);
+  return new THREE.CanvasTexture(c);
+}
+
+// Photo 1: an honest detail of the painting.
+function photoHonest() {
+  const c = makeCanvas(400, 300), img = imageOf("vineyard");
+  c.getContext("2d").drawImage(img, img.width * .60, 0, img.width * .40, img.height * .40, 0, 0, 400, 300);
+  return c;
+}
+// Photo 2: the Curator swapped the colours. Shapes stay the same, so Irises now looks like Sunflowers.
+function photoMasked() {
+  const c = makeCanvas(400, 300), g = c.getContext("2d"), img = imageOf("irises");
+  g.drawImage(img, img.width * .08, img.height * .05, img.width * .55, img.height * .55, 0, 0, 400, 300);
+  const d = g.getImageData(0, 0, 400, 300), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {          // turn every hue to its opposite, keep the brightness
+    const s = Math.max(p[i], p[i + 1], p[i + 2]) + Math.min(p[i], p[i + 1], p[i + 2]);
+    p[i] = s - p[i]; p[i + 1] = s - p[i + 1]; p[i + 2] = s - p[i + 2];
+  }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+// Photo 3: there is nothing to photograph, only a label.
+function photoAbsent() {
+  const c = makeCanvas(400, 300), g = c.getContext("2d");
+  g.fillStyle = "#d9d4c8"; g.fillRect(0, 0, 400, 300);
+  g.strokeStyle = "#7a5426"; g.lineWidth = 14; g.strokeRect(80, 35, 240, 170);
+  g.fillStyle = "#c9c3b5"; g.fillRect(87, 42, 226, 156);
+  g.fillStyle = "#fff"; g.fillRect(120, 226, 160, 48);
+  g.fillStyle = "#333"; g.textAlign = "center"; g.font = "bold 16px Georgia"; g.fillText("Elias Vale", 200, 246);
+  g.font = "14px Georgia"; g.fillText("1870 – 1902", 200, 265);
+  return c;
+}
+// Photo 4 and 5: no camera took these. The game engine renders them while you play.
+function photoGenerated(position, target, tint) {
+  const cam = new THREE.PerspectiveCamera(60, camera.aspect, .1, 1000);
+  cam.position.set(...position); cam.lookAt(...target);
+  const wasVisible = envelope.visible; envelope.visible = false;
+  renderer.render(scene, cam); envelope.visible = wasVisible;
+  const src = renderer.domElement, c = makeCanvas(400, 300), g = c.getContext("2d");
+  const h = Math.min(src.height, src.width * .75), w = h / .75;
+  g.drawImage(src, (src.width - w) / 2, (src.height - h) / 2, w, h, 0, 0, 400, 300);
+  g.fillStyle = tint; g.fillRect(0, 0, 400, 300);
+  return c;
+}
+
+/* ---------- 4. THE FIVE ENVELOPES (story, clue, target, puzzle) ---------- */
+const chapters = [
+  { title: "Envelope 1: The honest photo", task: "This photo is a small piece of one painting on the back wall. Walk along the wall, find that painting, stand in front of it and press E.", caption: "Which painting is this a piece of?", at: [0, 0.5], target: "vineyard", stamp: "4", photo: photoHonest, puzzle: puzzleCopies,
+    letter: "If you are reading this, the doors have already closed.<br>I hid what I know in envelopes. Each one holds a picture. <b>Find the artwork it belongs to.</b><br>This first photo is honest.",
+    curator: "Someone left you a letter? How old-fashioned. My labels are much easier to read.",
+    hint: "Look for the sun and the yellow river. It hangs on the back wall.",
+    puzzleHint: "In the photo there is one sun, and it is close to the river on the right.",
+    stage: "1. Reflection of reality", theory: "The photo was a faithful copy. It pointed to a real painting." },
+  { title: "Envelope 2: The improved photo", task: "This is a piece of another painting, but its colours are wrong. Ignore the colours. Look for the same leaves and flowers on the back wall.", caption: "Wrong colours, right shapes", at: [-5, -7], target: "irises", stamp: "7", photo: photoMasked, puzzle: puzzleRestore,
+    letter: "The Curator found my second photo and improved it.<br><b>The colours are lying now. The shapes are not.</b>",
+    curator: "I made it more beautiful. Orange flowers on blue. You recognise it, don't you?",
+    hint: "It is not Sunflowers. Look at the long pointed leaves.",
+    puzzleHint: "Start with the vase. Its two halves belong next to each other in the middle.",
+    stage: "2. Reality is masked", theory: "The photo still came from a real painting, but it was changed to mislead you." },
+  { title: "Envelope 3: The missing photo", task: "One Van Gogh on the back wall has just been replaced by a portrait. Find the portrait and press E.", caption: "Which picture is new?", at: [6.5, 2.5], target: "founder", stamp: "2", photo: photoAbsent, puzzle: puzzleFounder,
+    onOpen: () => { setWallPicture(founderMap); exhibit("founder").name = "Portrait of Elias Vale"; },
+    letter: "I have no photo of this one, only its label. <b>It was not on the wall when you came in.</b><br>Do you remember what was there before?",
+    curator: "Nothing has changed. That portrait has always been there.",
+    hint: "Walk along the back wall. One painting is no longer a Van Gogh.",
+    puzzleHint: "Label in the envelope: he died in 1902. Plate under the portrait: he signed in 1925.",
+    stage: "3. Absence of reality", theory: "There was never an Elias Vale. The portrait hides the fact that there is nobody behind it." },
+  { title: "Envelope 4: The photo nobody took", task: "Look at the middle of this photo. Find that object in the museum, stand in front of it and press E.", caption: "What is in the middle?", at: [-6.5, -2.5], target: "red", stamp: "9", puzzle: puzzleMaze,
+    photo: () => photoGenerated([0, 3.2, 3], [0, 2.4, -8], "rgba(40,120,200,.28)"),
+    letter: "No camera took this photo. There was no moment and no photographer.<br><b>Stand in front of the thing at its centre.</b> Nothing outside this building looks like it.",
+    curator: "At last, a picture without an original. My best work.",
+    hint: "The red shape floating in the middle of the gallery.",
+    puzzleHint: "Go down twice first. The question mark is a false exit.",
+    stage: "4. No relation to reality", theory: "This image has no original at all. It was generated by the museum itself." },
+  { title: "Envelope 5: To you", at: [0, 0.5], photo: () => firstView,
+    letter: "This is what you saw when you came in. I know, because I saw it too.<br>Every envelope had a stamp number. <b>Type them in, newest first.</b><br>And look at the handwriting. It is yours. You have been here before.",
+    curator: "You always find the letters. And you always have to choose again.",
+    hint: "", puzzleHint: "Your stamps are in the notebook. Write them from the last one to the first one." }
+];
+
+/* ---------- 5. GAME STATE ---------- */
+const TIME_LIMIT = 600, PENALTY = 15, HINT_COST = 30;
+let step, phase, integrity, notes, stamps, mistakes, hintsUsed, hinted, active, finished, ending, tiles, selected, mazePos;
+let deadline = 0, startedAt = 0, opened = false, mazeMove = null, photo = null, firstView = null, lastHUD = "", lastSecond = -1;
+const startPosition = camera.position.clone(), startRotation = camera.rotation.clone();
+
+/* ---------- 6. SOUND ---------- */
+let muted = false, audio = null;
+function sound(kind) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const notesHz = { good: [523, 659, 784], bad: [180, 130], end: [440, 330, 220], letter: [392, 587], tick: [440] }[kind];
+    notesHz.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .12;
+      o.frequency.value = f; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.05, t + .025); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .17);
+    });
+  } catch (e) {}
+}
+
+/* ---------- 7. INTERFACE ---------- */
+document.head.appendChild($("style", "", `
+#hud{position:fixed;top:16px;right:16px;z-index:200;width:216px;background:#111722ed;color:#eee;padding:13px;border:1px solid #c6a76b;border-radius:10px;font:14px/1.45 Arial}
+#hud canvas{width:100%;display:block;margin:8px 0;background:#131c27;border-radius:6px}
+#hud button{padding:7px 9px;margin:4px 4px 0 0;background:#29384a;color:#eee;border:1px solid #637186;border-radius:5px;font-size:12px;cursor:pointer}
+#hudGoal{color:#f2d49c;margin:6px 0}
+#hud .stamp{display:inline-block;width:30px;text-align:center;padding:4px 0;margin-right:5px;border:1px dashed #8f774b;color:#e7cc8a}
+#held{position:fixed;left:22px;bottom:22px;z-index:190;display:none;background:#f4efe2;padding:9px 9px 6px;transform:rotate(-3deg);box-shadow:0 8px 24px #000a;font:13px Arial;color:#40382a;text-align:center}
+#held canvas{width:210px;display:block;margin-bottom:5px}
+#prompt{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:190;display:none;background:#111722ed;color:#f2d49c;border:1px solid #c6a76b;border-radius:8px;padding:11px 18px;font:16px Arial}
+#modal{position:fixed;inset:0;z-index:300;background:#000b;display:none;align-items:center;justify-content:center;color:#eee;font:16px/1.5 Arial}
+#panel{background:#202633;border:1px solid #c6a76b;border-radius:12px;padding:24px;width:min(640px,88vw);max-height:86vh;overflow:auto;box-sizing:border-box}
+#panel h2{color:#e5c784;margin:0 0 10px;font-family:Georgia,serif}
+#panel button,#panel input{box-sizing:border-box;width:100%;padding:12px;margin:5px 0;background:#364258;color:#fff;border:1px solid #78869a;border-radius:7px;font:inherit}
+#panel button{cursor:pointer}#panel button:hover{border-color:#e5c784}
+#panel .tools{display:flex;gap:6px;margin:10px 0}#panel .tools button{width:auto;padding:7px 10px;font-size:13px;margin:0}
+#panel .box{padding:11px 13px;background:#131c28;border-radius:6px;font-size:14px;margin:8px 0;max-height:210px;overflow:auto}
+#panel .curator{color:#bdd6ef}#panel .hint{color:#f4d491}#panel .feedback{color:#ff9f9f}
+#panel .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:16px 0}#panel .stats span{padding:10px;background:#151d28;border-radius:5px}
+.letter{display:flex;gap:18px;align-items:center;background:#f4efe2;color:#2e281e;padding:18px;border-radius:4px;margin:12px 0}
+.letter canvas{width:44%;flex:none;border:6px solid #fff;box-shadow:0 3px 10px #0005;transform:rotate(-2deg);box-sizing:border-box}
+.letter p{margin:0;font:18px/1.45 "Bradley Hand","Segoe Print","Comic Sans MS",cursive}
+.envelope{position:relative;width:300px;height:190px;margin:70px auto 26px;background:#e9dcbd;cursor:pointer;perspective:700px;box-shadow:0 10px 30px #0008}
+.envelope .paper{position:absolute;left:18px;right:18px;top:14px;height:150px;background:#fffdf6;transition:transform .6s .45s}
+.envelope .front{position:absolute;inset:0;background:linear-gradient(to top right,#dccba4 50%,transparent 50.5%),linear-gradient(to top left,#e3d4b0 50%,transparent 50.5%)}
+.envelope .flap{position:absolute;inset:0 0 auto 0;height:115px;background:#cfbb8d;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .5s}
+.envelope .wax{position:absolute;left:50%;top:92px;width:42px;height:42px;margin-left:-21px;border-radius:50%;background:#a32f35;color:#f3d9c9;font:bold 22px/42px Georgia;text-align:center;transition:opacity .2s}
+.envelope.open .flap{transform:rotateX(180deg)}.envelope.open .wax{opacity:0}.envelope.open .paper{transform:translateY(-75px)}
+#glitch{position:fixed;inset:0;z-index:150;pointer-events:none;opacity:0;transition:opacity .25s;background:repeating-linear-gradient(0deg,transparent 0 5px,#7ce5ff15 6px 7px,transparent 8px 10px);box-shadow:inset 0 0 80px #e8406970}
+@media(max-width:650px){#hud{width:150px;font-size:12px}#held canvas{width:120px}.letter{flex-direction:column}.letter canvas{width:80%}}
+@media(prefers-reduced-motion:reduce){.envelope *{transition:none!important}}`));
+
+const hud = $("div", "", '<b>THE LAST MUSEUM</b><div id="hudStatus"></div><div id="hudGoal"></div><div id="hudStamps"></div><canvas width="216" height="150"></canvas><button id="hudBook">Notebook (J)</button><button id="hudSound">Sound on</button>');
+hud.id = "hud"; document.body.appendChild(hud);
+const held = $("div"); held.id = "held"; document.body.appendChild(held);
+const prompt = $("div"); prompt.id = "prompt"; document.body.appendChild(prompt);
+const glitch = $("div"); glitch.id = "glitch"; document.body.appendChild(glitch);
+const modal = $("div", "", '<div id="panel"></div>'); modal.id = "modal"; document.body.appendChild(modal);
+const panel = modal.firstChild, map = hud.querySelector("canvas"), mapCtx = map.getContext("2d");
+hud.querySelector("#hudBook").onclick = () => { if (active && !opened) notebook(); };
+hud.querySelector("#hudSound").onclick = e => { muted = !muted; e.target.textContent = muted ? "Sound off" : "Sound on"; e.target.blur(); };
+
+function stopMoving() { moveForward = moveBackward = moveLeft = moveRight = lookLeft = lookRight = lookUp = lookDown = false; }
+function addButton(text, action, parent = panel) { const b = $("button", "", text); b.onclick = action; parent.appendChild(b); return b; }
+function closePanel() { opened = false; mazeMove = null; modal.style.display = "none"; stopMoving(); }
+function copyCanvas(c) { const n = makeCanvas(c.width, c.height); n.getContext("2d").drawImage(c, 0, 0); return n; }
+
+// Opens a window. withTools adds the notebook and hint buttons.
+function show(title, text, withTools) {
+  opened = true; mazeMove = null; stopMoving(); modal.style.display = "flex"; prompt.style.display = "none";
+  panel.innerHTML = "<h2>" + title + "</h2><div>" + text + "</div>"; panel.scrollTop = 0;
+  if (!withTools) return;
+  const tools = $("div"); tools.className = "tools"; panel.appendChild(tools);
+  const book = $("div", "", notes.join("<br><br>")); book.className = "box"; book.hidden = true;
+  const hint = $("div", "", phase === "puzzle" ? chapters[step].puzzleHint : chapters[step].hint); hint.className = "box hint"; hint.hidden = true;
+  const key = step + phase;
+  addButton("Notebook (J)", () => { book.hidden = !book.hidden; }, tools).id = "bookButton";
+  const h = addButton(hinted.has(key) ? "Show hint" : "Hint (−" + HINT_COST + " s)", () => {
+    if (!hinted.has(key)) { hinted.add(key); hintsUsed++; deadline -= HINT_COST * 1000; h.textContent = "Show hint"; }
+    hint.hidden = !hint.hidden;
+  }, tools);
+  panel.appendChild(book); panel.appendChild(hint);
+}
+function notebook() {
+  show("Notebook", notes.length ? notes.join("<br><br>") : "Empty. Open the first envelope.", false);
+  if (phase === "hunt") {
+    const key = step + phase, box = $("div", "", chapters[step].hint); box.className = "box hint"; box.hidden = !hinted.has(key);
+    if (!hinted.has(key)) { const b = addButton("Hint (−" + HINT_COST + " s)", () => { hinted.add(key); hintsUsed++; deadline -= HINT_COST * 1000; box.hidden = false; b.remove(); }); }
+    panel.appendChild(box);
+  }
+  addButton("Close", closePanel);
+}
+function letterHTML(i) { const d = $("div", "", "<p>" + chapters[i].letter + "<br>V.</p>"); d.className = "letter"; d.prepend(copyCanvas(photo)); return d; }
+
+/* ---------- 8. ENVELOPE IN THE 3D WORLD ---------- */
+const envelope = new THREE.Group();
+(function buildEnvelope() {
+  const c = makeCanvas(512, 340), g = c.getContext("2d");
+  g.fillStyle = "#eadfc2"; g.fillRect(0, 0, 512, 340);
+  g.fillStyle = "#d3c094"; g.beginPath(); g.moveTo(0, 0); g.lineTo(512, 0); g.lineTo(256, 205); g.fill();
+  g.strokeStyle = "#9d8755"; g.lineWidth = 5; g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 205); g.lineTo(512, 0); g.stroke(); g.strokeRect(3, 3, 506, 334);
+  g.fillStyle = "#a32f35"; g.beginPath(); g.arc(256, 195, 42, 0, 7); g.fill();
+  g.fillStyle = "#f3d9c9"; g.font = "bold 46px Georgia"; g.textAlign = "center"; g.fillText("V", 256, 211);
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .8), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide }));
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.7, .85, 40), new THREE.MeshBasicMaterial({ color: 0xffd46a, side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .03;
+  envelope.add(paper, ring); envelope.userData.paper = paper; scene.add(envelope);
+})();
+
+/* ---------- 9. GAME LOOP: envelope -> hunt -> puzzle ---------- */
+function arrive() {                                   // a new envelope appears
+  phase = "envelope"; held.style.display = "none";
+  envelope.position.set(chapters[step].at[0], 0, chapters[step].at[1]); envelope.visible = true;
+}
+function openEnvelope() {
+  const ch = chapters[step];
+  show(ch.title, "It is addressed to “the Visitor”. Click to open it.");
+  const e = $("div", "", '<div class="paper"></div><div class="front"></div><div class="flap"></div><div class="wax">V</div>'); e.className = "envelope"; panel.appendChild(e);
+  let started = false;
+  const open = () => {
+    if (started) return; started = true;
+    sound("letter"); e.classList.add("open");
+    setTimeout(() => {
+      if (!active) return;                            // time ran out during the animation
+      photo = ch.photo(); if (ch.onOpen) ch.onOpen();
+      envelope.visible = false; notes.push("<b>" + ch.title + "</b><br>" + ch.letter);
+      if (step === 4) { phase = "puzzle"; finalLock(); return; }
+      phase = "hunt"; held.innerHTML = ch.caption; held.prepend(copyCanvas(photo)); held.style.display = "block";
+      readLetter();
+    }, 1150);
+  };
+  e.onclick = open; addButton("Open the envelope", open);
+}
+function readLetter() {
+  show(chapters[step].title, ""); panel.appendChild(letterHTML(step));
+  const todo = $("div", "", "<b>What to do:</b> " + chapters[step].task); todo.className = "box hint"; panel.appendChild(todo);
+  const c = $("div", "", "CURATOR: " + chapters[step].curator); c.className = "box curator"; panel.appendChild(c);
+  addButton("Search the museum", closePanel);
+}
+function inspect(ex) {                                // the player claims "this is the one"
+  if (phase === "puzzle") { chapters[step].puzzle(); return; }
+  show(ex.name, "Does the picture in the envelope belong to this artwork?", true);
+  panel.insertBefore((() => { const c = copyCanvas(photo); c.style.cssText = "width:240px;display:block;margin:10px auto;border:6px solid #f4efe2"; return c; })(), panel.querySelector(".tools"));
+  addButton("Yes, this is the one", () => {
+    if (ex.id === chapters[step].target) { phase = "puzzle"; sound("good"); chapters[step].puzzle(); }
+    else fail("Not this one. The Curator is pleased");
+  });
+  addButton("Keep looking", closePanel);
+}
+function solved() {
+  const ch = chapters[step]; stamps.push(ch.stamp);
+  notes.push("Stamp " + (step + 1) + ": <b>" + ch.stamp + "</b><br>" + ch.stage);
+  sound("good"); step++; arrive(); atmosphere();
+  show("Stamp " + step + " of 4: number " + ch.stamp, "<b>" + ch.stage + "</b><br>" + ch.theory + "<br><br>A new envelope has arrived. It is marked on your map.");
+  addButton("Continue", closePanel);
+}
+function fail(message) {
+  if (step === 0) {                                   // envelope 1 is the practice round: mistakes are free
+    sound("bad"); feedback(message + ". This is the practice envelope, so you lose nothing. Try again."); return;
+  }
+  integrity = Math.max(0, integrity - PENALTY); mistakes++; sound("bad"); atmosphere();
+  if (!integrity) { end("lost"); return; }
+  feedback(message + ". Memory integrity −" + PENALTY + "%.");
+}
+function feedback(text) {
+  let p = panel.querySelector(".feedback"); if (!p) { p = $("p"); p.className = "feedback"; panel.appendChild(p); }
+  p.textContent = text; p.scrollIntoView({ block: "nearest" });
+}
+
+/* ---------- 10. PUZZLES ---------- */
+// 1: which of three copies matches the honest photo?
+function puzzleCopies() {
+  show("Find the faithful copy", "Correct painting! Now the test: only one of these copies is real. In the photo there is <b>one sun</b>, and it is <b>above the river on the right</b>. Which copy shows the same?", true);
+  const top = copyCanvas(photo); top.style.cssText = "width:100%;box-sizing:border-box;align-self:center;border:5px solid #f4efe2";
+  const both = $("div", "display:grid;grid-template-columns:2fr 3fr;gap:16px"), row = $("div"); both.append(top, row); panel.appendChild(both);
+  ["mirror", "true", "twoSuns"].forEach((kind, i) => {
+    const c = makeCanvas(400, 140), g = c.getContext("2d");   // upper half of the painting
+    if (kind === "mirror") { g.translate(400, 0); g.scale(-1, 1); }
+    g.drawImage(imageOf("vineyard"), 0, 0, 400, 300);
+    if (kind === "twoSuns") { g.fillStyle = "#f3eebc"; g.beginPath(); g.arc(150, 16, 16, 0, 7); g.fill(); g.strokeStyle = "#d9b93c"; g.lineWidth = 3; g.stroke(); }
+    c.style.cssText = "width:100%;display:block;margin-bottom:4px";
+    const b = addButton("Copy " + "ABC"[i], () => kind === "true" ? solved() : fail("This copy does not match the photo"), row); b.style.padding = "6px"; b.prepend(c);
+  });
+  addButton("Step back", closePanel);
+}
+// 2: put the four strips back in order.
+function puzzleRestore() {
+  show("Restore the painting", "Correct painting! It is cut into four strips in the wrong order. Click one strip, then another, and they swap places. Make the vase whole again.", true);
+  const row = $("div", "display:flex;gap:3px;margin:10px 0"); panel.appendChild(row);
+  const src = imageOf("irises"), w = src.width / 4;
+  tiles.forEach((v, i) => {
+    const c = makeCanvas(150, 330); c.getContext("2d").drawImage(src, v * w, 0, w, src.height, 0, 0, 150, 330);
+    c.style.cssText = "width:24.5%;cursor:pointer;outline:" + (selected === i ? "3px solid gold" : "none");
+    c.onclick = () => { if (selected < 0) selected = i; else { [tiles[selected], tiles[i]] = [tiles[i], tiles[selected]]; selected = -1; } puzzleRestore(); };
+    row.appendChild(c);
+  });
+  addButton("It is restored", () => tiles.every((v, i) => v === i) ? solved() : fail("The painting is still broken"));
+  addButton("Step back", closePanel);
+}
+// 3: the dates prove that the founder is invented.
+function puzzleFounder() {
+  show("Expose the founder", "Left: he <b>died</b> in one year. Right: he <b>signed</b> a document in a later year. That is impossible, so he is fake.<br>How many years after his death did he sign?", true);
+  const row = $("div", "display:flex;gap:10px;margin:10px 0"); panel.appendChild(row);
+  [photo, founderMap.image].forEach(src => { const c = makeCanvas(400, 300); c.getContext("2d").drawImage(src, 0, 0, 400, 300); c.style.width = "49%"; row.appendChild(c); });
+  addField("Number of years", v => v === "23" ? solved() : fail("Check the two dates again"));
+  addButton("Step back", closePanel);
+}
+// 4: a maze that exists only inside the machine.
+const maze = ["#######", "#S#?..#", "#.#.#E#", "#...#.#", "###...#", "#######"];
+function puzzleMaze() {
+  show("Inside the generated world", "Use the arrow keys or the buttons. Walk to EXIT. Walls cost memory.", true);
+  const board = $("div", "display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:340px;margin:10px auto"); panel.appendChild(board);
+  maze.forEach((line, y) => [...line].forEach((v, x) => {
+    const here = mazePos[0] === x && mazePos[1] === y;
+    board.appendChild($("div", "aspect-ratio:1;display:grid;place-items:center;font-size:13px;background:" + (v === "#" ? "#10182a" : v === "E" ? "#2d6b5f" : "#3f5673") + ";color:" + (here ? "#ff6b6b" : "#fff"), here ? "⬤" : v === "E" ? "EXIT" : v === "?" ? "?" : ""));
+  }));
+  const move = (dx, dy) => {
+    const x = mazePos[0] + dx, y = mazePos[1] + dy, v = maze[y][x];
+    if (v === "#") return fail("A wall");
+    if (v === "?") return fail("A false exit");
+    mazePos = [x, y]; if (v === "E") solved(); else puzzleMaze();
+  };
+  const row = $("div", "display:grid;grid-template-columns:repeat(4,1fr);gap:6px"); panel.appendChild(row);
+  [["←", -1, 0], ["↑", 0, -1], ["↓", 0, 1], ["→", 1, 0]].forEach(([t, dx, dy]) => addButton(t, () => move(dx, dy), row));
+  addButton("Step back", closePanel);
+  mazeMove = { ArrowLeft: () => move(-1, 0), ArrowRight: () => move(1, 0), ArrowUp: () => move(0, -1), ArrowDown: () => move(0, 1) };
+}
+function addField(label, check) {
+  const i = $("input"); i.placeholder = label; i.autocomplete = "off"; i.inputMode = "numeric"; i.setAttribute("aria-label", label); panel.appendChild(i);
+  const submit = () => check(i.value.trim()); addButton("Submit", submit);
+  i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); submit(); } });
+}
+// 5: the last lock and the last choice.
+function finalLock() {
+  show(chapters[4].title, "", true);
+  panel.insertBefore(letterHTML(4), panel.querySelector(".tools"));
+  addField("Four stamp numbers, newest first", v => v === stamps.slice().reverse().join("") ? finalChoice() : fail("The lock does not open"));
+  addButton("Step back", closePanel);
+}
+function finalChoice() {
+  sound("good");
+  show("The door is open", "CURATOR: " + chapters[4].curator + "<br><br>Outside, nobody can promise you what is real. In here, everything is perfect.");
+  addButton("Leave with the truth", () => end("truth"));
+  addButton("Stay in the perfect copy", () => end("illusion"));
+}
+
+/* ---------- 11. ENDINGS AND ATMOSPHERE ---------- */
+const originalSky = scene.background, lights = [], materials = new Map();
+scene.traverse(o => { if (o.isLight) lights.push({ o, intensity: o.intensity, color: o.color.clone() }); });
+const grid = new THREE.GridHelper(40, 40, 0x49eaff, 0x23758e); grid.position.y = .06; grid.visible = false; scene.add(grid);
+function atmosphere() {                               // the museum itself shows how much you have lost
+  const wire = ending === "truth" || ending === "lost";
+  glitch.style.opacity = ending === "lost" ? .75 : ending ? 0 : (100 - integrity) / 170;
+  lights.forEach(({ o, intensity, color }) => {
+    o.intensity = intensity * (ending === "illusion" ? 1.3 : Math.max(.45, integrity / 100)); o.color.copy(color);
+    if (ending === "illusion") o.color.lerp(new THREE.Color(0xffd28a), .5); else if (step >= 2) o.color.lerp(new THREE.Color(0x91baff), .45);
+  });
+  grid.visible = (step >= 3 || integrity < 60) && ending !== "illusion";
+  scene.background = wire ? new THREE.Color(0x081526) : originalSky;
+  scene.traverse(o => { if (!o.isMesh) return; [].concat(o.material).forEach(m => { if ("wireframe" in m) { if (!materials.has(m)) materials.set(m, m.wireframe); m.wireframe = wire || materials.get(m); } }); });
+}
+function end(result) {
+  ending = result; active = false; finished = true; envelope.visible = false; held.style.display = "none"; atmosphere(); sound(result === "lost" ? "end" : "good");
+  const [title, text] = {
+    lost: ["You are now an exhibit", "CURATOR: Welcome to the permanent collection.<br>Label: <b>The Visitor, 2050. Memory on canvas.</b><br><br>Somewhere in the museum, a new envelope is waiting for the next visitor."],
+    truth: ["You left the museum", "The gallery falls apart into lines. It was never a building.<br>Outside it is cold, noisy and uncertain. You keep your memories, and the letters."],
+    illusion: ["You stayed", "The light turns golden and every painting is perfect.<br>You no longer remember the letters. Soon you will write the first one again."]
+  }[result];
+  show(title, text + '<div class="stats"><span>Stamps<br><b>' + stamps.length + '/4</b></span><span>Memory integrity<br><b>' + integrity + '%</b></span><span>Time<br><b>' + formatTime(Math.floor((performance.now() - startedAt) / 1000)) + '</b></span><span>Mistakes / hints<br><b>' + mistakes + " / " + hintsUsed + "</b></span></div>If the copy is perfect, why would you still want the original?");
+  addButton("Look around", closePanel); addButton("Play again", reset);
+}
+const founderMap = founderTexture();
+function reset() {
+  step = 0; integrity = 100; notes = []; stamps = []; mistakes = hintsUsed = 0; hinted = new Set(); active = finished = false; ending = "";
+  tiles = [2, 0, 3, 1]; selected = -1; mazePos = [1, 1]; lastSecond = -1;
+  setWallPicture(originalFounderMap); exhibit("founder").name = "Vincent van Gogh, Vase with Cornflowers and Poppies";
+  camera.position.copy(startPosition); camera.rotation.copy(startRotation); arrive(); atmosphere();
+  show("The Last Museum", "2050. You enter the last museum on Earth. It is run by an AI, the Curator. The doors lock behind you.<br><br>“In ten minutes your memories will be my newest exhibit.”<br><br>There is an envelope in front of you. Someone was here before.<br><br><b>Find the artwork in each envelope. Do not trust the copies.</b><br>The first envelope is practice. After that, every wrong answer costs 15% of your memory.<br><br>W A S D: walk. Arrows: look around. E: inspect. J: notebook.");
+  const enter = addButton("Loading the paintings…", () => {
+    firstView = photoGenerated([startPosition.x, 1.7, startPosition.z], [0, 1.7, -20], "rgba(120,90,40,.22)");
+    startedAt = performance.now(); deadline = startedAt + TIME_LIMIT * 1000; active = true; sound("good"); closePanel();
+  });
+  enter.disabled = true;                              // the envelopes need the painting images, so wait for them
+  const ready = () => {
+    const images = [0, 1, 2, 3, 4, 5].map(i => i === 4 ? originalFounderMap.image : paintings[-15 + i * 6].material.map.image);
+    if (images.every(i => i && i.complete)) { enter.disabled = false; enter.textContent = "Enter the museum"; } else setTimeout(ready, 150);
+  };
+  ready();
+}
+
+/* ---------- 12. EVERY FRAME ---------- */
+function currentTarget() {                            // what would E do right now?
+  if (!active || opened) return null;
+  if (phase === "envelope") return distanceTo(...chapters[step].at) < 3.2 ? { text: "E: pick up the envelope", run: openEnvelope } : null;
+  if (step === 4) return distanceTo(...chapters[4].at) < 5 ? { text: "E: read the last letter", run: finalLock } : null;
+  // Choose the exhibit the player is LOOKING at, not simply the closest one.
+  const lookX = -Math.sin(camera.rotation.y), lookZ = -Math.cos(camera.rotation.y);
+  const seen = exhibits.filter(e => phase === "hunt" || e.id === chapters[step].target).map(e => {
+    const d = distanceTo(e.x, e.z);
+    return { e, d, facing: ((e.x - camera.position.x) * lookX + (e.z - camera.position.z) * lookZ) / d };
+  }).filter(v => v.d < 8 && v.facing > .85).sort((a, b) => b.facing - a.facing)[0];
+  return seen ? { text: "E: inspect " + seen.e.name.replace("Vincent van Gogh, ", ""), run: () => inspect(seen.e) } : null;
+}
+function drawMap() {                                  // shows envelopes, never the artwork you are looking for
+  const g = mapCtx, X = x => 42 + (x + 20) * 3.3, Z = z => 9 + (z + 20) * 3.3;
+  g.clearRect(0, 0, 216, 150); g.fillStyle = "#1b2633"; g.fillRect(X(-20), Z(-20), 132, 132); g.strokeStyle = "#687789"; g.strokeRect(X(-20), Z(-20), 132, 132);
+  g.fillStyle = "#8498aa"; exhibits.forEach(e => e.z < -19 ? g.fillRect(X(e.x) - 6, Z(-19.5), 12, 3) : g.fillRect(X(e.x) - 3, Z(e.z) - 3, 6, 6));
+  if (envelope.visible) { const x = X(envelope.position.x), z = Z(envelope.position.z); g.fillStyle = "#f1c66f"; g.fillRect(x - 7, z - 5, 14, 10); g.strokeStyle = "#1b2633"; g.beginPath(); g.moveTo(x - 7, z - 5); g.lineTo(x, z + 1); g.lineTo(x + 7, z - 5); g.stroke(); }
+  g.save(); g.translate(X(camera.position.x), Z(camera.position.z)); g.rotate(-camera.rotation.y); g.fillStyle = "#82d9ef"; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(0, 2); g.lineTo(-5, 5); g.fill(); g.restore();
+}
+const solids = [[10, 5], [10, 0], [10, -5], [-10, 5], [-10, 0], [-10, -5], [-10, -10], [0, -10], [10, -10]];
+function keepInside() {                               // walls and pedestals are solid
+  const p = camera.position;
+  solids.forEach(([x, z]) => { const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz) || .01; if (d < 1.7) { p.x = x + dx / d * 1.7; p.z = z + dz / d * 1.7; } });
+  p.x = Math.max(-18.5, Math.min(18.5, p.x)); p.z = Math.max(-18.5, Math.min(18.5, p.z)); p.y = 1.7;
+}
+function tick(now) {
+  requestAnimationFrame(tick); keepInside();
+  const seconds = active ? Math.max(0, Math.ceil((deadline - performance.now()) / 1000)) : 0;
+  if (active && seconds === 0) end("lost");
+  if (active && seconds <= 10 && seconds !== lastSecond) sound("tick"); lastSecond = seconds;
+  const paper = envelope.userData.paper; paper.position.y = 1.35 + Math.sin(now / 500) * .07; paper.rotation.y = Math.atan2(camera.position.x - envelope.position.x, camera.position.z - envelope.position.z);
+  const target = currentTarget(); prompt.style.display = target ? "block" : "none"; if (target) prompt.textContent = target.text;
+  const goal = finished ? "R: play again" : !active ? "" : phase === "envelope" ? "Pick up the envelope" : phase === "hunt" ? "Find the artwork in the photo" : step === 4 ? "Open the last lock" : "Solve the puzzle";
+  const key = [seconds, integrity, goal, stamps].join("|");
+  if (key !== lastHUD) {
+    lastHUD = key; hud.querySelector("#hudStatus").textContent = (active ? formatTime(seconds) : "0:00") + "   Memory " + integrity + "%"; hud.querySelector("#hudGoal").textContent = goal;
+    hud.querySelector("#hudStamps").innerHTML = [0, 1, 2, 3].map(i => '<span class="stamp">' + (stamps[i] || "&nbsp;") + "</span>").join("");
+  }
+  drawMap();
+}
+document.addEventListener("keydown", e => {
+  const typing = e.target.tagName === "INPUT";
+  if (opened) {
+    if (/^(Key[WASD]|Arrow)/.test(e.code)) { e.stopImmediatePropagation(); if (!typing) e.preventDefault(); if (mazeMove && mazeMove[e.code] && !e.repeat) mazeMove[e.code](); }
+    if (e.code === "KeyJ" && !typing && !e.repeat) { const b = document.getElementById("bookButton"); if (b) b.click(); }
+    return;
+  }
+  if (e.repeat) return;
+  if (active && e.code === "KeyJ") notebook();
+  if (e.code === "KeyE") { const t = currentTarget(); if (t) t.run(); }
+  if (e.code === "KeyR" && finished) reset();
+}, true);
+
+reset(); requestAnimationFrame(tick);
 })();
 
 </script>
